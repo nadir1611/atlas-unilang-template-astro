@@ -1,0 +1,70 @@
+---
+import '../styles/tailwind.css';
+import SEO from '../components/SEO.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  canonicalURL?: string | URL;
+  type?: 'website' | 'article' | 'product';
+  noindex?: boolean;
+  article?: {
+    publishedTime?: string;
+    modifiedTime?: string;
+    author?: string;
+    tags?: string[];
+  };
+}
+
+const {
+  title,
+  description = 'A modern Astro starter template with Tailwind CSS',
+  image,
+  canonicalURL,
+  type,
+  noindex,
+  article,
+} = Astro.props;
+---
+
+!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- SEO Component (includes Open Graph, Twitter Cards, JSON-LD, Canonical) -->
+    <SEO
+      title={title}
+      description={description}
+      image={image}
+      canonicalURL={canonicalURL}
+      type={type}
+      noindex={noindex}
+      article={article}
+    />
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Preconnect to external domains (add as needed) -->
+    <!-- <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin> -->
+
+    <!-- DNS Prefetch for external resources -->
+    <!-- <link rel="dns-prefetch" href="https://example.com"> -->
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#ffffff" />
+
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

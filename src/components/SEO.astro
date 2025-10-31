@@ -1,0 +1,104 @@
+---
+/**
+ * SEO Component
+ * Handles meta tags, Open Graph, Twitter Cards, and JSON-LD structured data
+ */
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  imageAlt?: string;
+  canonicalURL?: string | URL;
+  type?: 'website' | 'article' | 'product';
+  article?: {
+    publishedTime?: string;
+    modifiedTime?: string;
+    author?: string;
+    tags?: string[];
+  };
+  noindex?: boolean;
+  nofollow?: boolean;
+}
+
+const {
+  title,
+  description,
+  image = '/og-image.jpg',
+  imageAlt = title,
+  canonicalURL = new URL(Astro.url.pathname, Astro.site),
+  type = 'website',
+  article,
+  noindex = false,
+  nofollow = false,
+} = Astro.props;
+
+// Build robots meta content
+const robotsContent = [noindex ? 'noindex' : 'index', nofollow ? 'nofollow' : 'follow'].join(', ');
+
+// Ensure image is absolute URL
+const imageURL = image.startsWith('http') ? image : new URL(image, Astro.site).toString();
+
+// JSON-LD structured data for website
+const schemaOrgWebsite = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: title,
+  description: description,
+  url: Astro.site?.toString(),
+};
+
+// JSON-LD for the current page
+const schemaOrgWebPage = {
+  '@context': 'https://schema.org',
+  '@type': type === 'article' ? 'Article' : 'WebPage',
+  headline: title,
+  description: description,
+  image: imageURL,
+  url: canonicalURL.toString(),
+  ...(article && {
+    datePublished: article.publishedTime,
+    dateModified: article.modifiedTime,
+    author: article.author
+      ? {
+          '@type': 'Person',
+          name: article.author,
+        }
+      : undefined,
+    keywords: article.tags?.join(', '),
+  }),
+};
+---
+
+<!-- Canonical URL -->
+<link rel="canonical" href={canonicalURL} />
+
+<!-- Robots -->
+<meta name="robots" content={robotsContent} />
+
+<!-- Open Graph -->
+<meta property="og:type" content={type} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:image" content={imageURL} />
+<meta property="og:image:alt" content={imageAlt} />
+{
+  article?.publishedTime && (
+    <meta property="article:published_time" content={article.publishedTime} />
+  )
+}
+{article?.modifiedTime && <meta property="article:modified_time" content={article.modifiedTime} />}
+{article?.author && <meta property="article:author" content={article.author} />}
+{article?.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />
+<meta name="twitter:image:alt" content={imageAlt} />
+
+<!-- JSON-LD Structured Data -->
+<script type="application/ld+json" is:inline set:html={JSON.stringify(schemaOrgWebsite)} />
+<script type="application/ld+json" is:inline set:html={JSON.stringify(schemaOrgWebPage)} />

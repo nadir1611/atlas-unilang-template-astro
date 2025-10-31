@@ -1,0 +1,48 @@
+---
+/**
+ * Example: Blog Post with Full SEO
+ * This shows how to create a page with complete SEO optimization
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Example article data (in real app, this would come from your content source)
+const article = {
+  title: 'My Awesome Blog Post',
+  description: 'Learn everything you need to know about building with Astro',
+  publishedDate: '2025-01-15T10:00:00Z',
+  modifiedDate: '2025-01-20T14:30:00Z',
+  author: 'John Doe',
+  tags: ['astro', 'web development', 'javascript'],
+  image: '/blog/my-post-image.jpg',
+};
+---
+
+<BaseLayout
+  title={article.title}
+  description={article.description}
+  image={article.image}
+  type="article"
+  article={{
+    publishedTime: article.publishedDate,
+    modifiedTime: article.modifiedDate,
+    author: article.author,
+    tags: article.tags,
+  }}
+>
+  <article class="max-w-3xl mx-auto px-4 py-12">
+    <header class="mb-8">
+      <h1 class="text-4xl font-bold mb-4">{article.title}</h1>
+      <div class="flex items-center gap-4 text-gray-600">
+        <span>By {article.author}</span>
+        <time datetime={article.publishedDate}>
+          {new Date(article.publishedDate).toLocaleDateString()}
+        </time>
+      </div>
+    </header>
+
+    <div class="prose lg:prose-xl">
+      <p>Your blog content goes here...</p>
+      <!-- Add your content -->
+    </div>
+  </article>
+</BaseLayout>
